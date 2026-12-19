@@ -68,6 +68,8 @@ def test_parse_retry_after_ms_invalid_returns_none() -> None:
     assert _parse_retry_after_ms(None) is None
     assert _parse_retry_after_ms("not-a-number") is None
     assert _parse_retry_after_ms("-100") is None
+    for raw in ("inf", "Infinity", "1e999", "-inf", "nan"):
+        assert _parse_retry_after_ms(raw) is None
     assert _parse_retry_after_ms("1500") == 1.5
 
 
@@ -75,6 +77,8 @@ def test_parse_retry_after_numeric_and_http_date() -> None:
     assert _parse_retry_after(None) is None
     assert _parse_retry_after("2") == 2.0
     assert _parse_retry_after("-1") is None
+    for raw in ("inf", "Infinity", "1e999", "-inf", "nan"):
+        assert _parse_retry_after(raw) is None
 
     future = datetime.now(timezone.utc) + timedelta(seconds=120)
     parsed = _parse_retry_after(format_datetime(future))
